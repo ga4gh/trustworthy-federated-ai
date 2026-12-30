@@ -2,8 +2,8 @@ import os
 import sys
 import time
 import tes
-import threading
 import socket
+from concurrent.futures import ThreadPoolExecutor
 
 ROUNDS = 5
 SITES = ['1', '2', '3', '4']
@@ -49,8 +49,15 @@ DRS_ENDPOINTS = {
     "4": f"http://{HOST_GATEWAY}:4508",
 }
 
+class TaskFailed(RuntimeError):
+    """A TES task ended in an error state."""
+
+
 def execute_and_wait(task_object, tes_client, node_name="Unknown"):
-    """Submits tasks to a specific Funnel endpoint and polls for completion."""
+    """Submits tasks to a specific Funnel endpoint and polls for completion.
+
+    Raises TaskFailed if the task ends in an error state.
+    """
     task_id = tes_client.create_task(task_object)
     print(f"[Orchestrator] Task dispatched to {node_name}. ID: {task_id}")
     
@@ -63,7 +70,7 @@ def execute_and_wait(task_object, tes_client, node_name="Unknown"):
             break
         elif state in ["EXECUTOR_ERROR", "SYSTEM_ERROR", "CANCELED"]:
             print(f"[-] Error: Task {task_id} on {node_name} failed with state: {state}")
-            sys.exit(1)
+            raise TaskFailed(f"Task {task_id} on {node_name} failed with state: {state}")
             
         time.sleep(3)
 
@@ -109,7 +116,8 @@ def main():
         print(f"   DISPATCHING COMPUTE TASKS FOR ROUND {r} / {ROUNDS}")
         print(f"#################################################################")
 
-        threads = []
+        pool = ThreadPoolExecutor(max_workers=len(SITES))
+        client_runs = {}
         for site in SITES:
             client_task = tes.Task(
                 name=f"Client_Site_{site}_Round_{r}",
@@ -148,12 +156,14 @@ def main():
                 ]
             )
             site_client = TES_CLIENTS[site]
-            t = threading.Thread(target=execute_and_wait, args=(client_task, site_client, f"Site-{site}"))
-            threads.append(t)
-            t.start()
+            client_runs[site] = pool.submit(execute_and_wait, client_task, site_client, f"Site-{site}")
 
-        for t in threads:
-            t.join()
+        pool.shutdown()  # waits for all sites
+
+        # The bucket may still hold a failed site's checkpoint of an earlier run.
+        errors = [f"Site-{site}: {run.exception()!r}" for site, run in client_runs.items() if run.exception()]
+        if errors:
+            raise TaskFailed(f"Round {r} is not aggregated because a site did not complete. " + "; ".join(errors))
 
         # Step 2: Central Aggregation & Global Evaluation
         print(f"\n[Orchestrator] Triggering Central Aggregation and Global Test...")
@@ -199,4 +209,7 @@ def main():
     print("\n[✓] Kubernetes Federated Pipeline completed successfully.")
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    except TaskFailed as error:
+        sys.exit(f"[-] Error: {error}")
