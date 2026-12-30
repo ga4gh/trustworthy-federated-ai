@@ -27,9 +27,16 @@ if [ ! -d "../flan" ]; then
     git clone https://github.com/TheVidz/flan.git ../flan
 fi
 
-if [ ! -d "../funnel" ]; then
+# Dockerfile.funnel builds with Go 1.26, and Funnel's develop branch has needed
+# Go 1.27 since October 2026. So build develop as it was when this project was
+# finished, in August 2026, and move an existing clone there too.
+FUNNEL_COMMIT=97d1df559ba31b0c17a0ab1f6794e826c36c4450
+if [ -d "../funnel" ]; then
+    git -C ../funnel fetch --quiet origin "$FUNNEL_COMMIT"
+else
     git clone https://github.com/calypr/funnel.git ../funnel
 fi
+git -C ../funnel checkout --quiet "$FUNNEL_COMMIT"
 
 echo "[3/9] Installing FLAN..."
 pushd ../flan >/dev/null

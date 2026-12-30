@@ -15,9 +15,9 @@ The architecture integrates standardized bioinformatics pipelines with cloud-nat
 | :--- | :--- | :--- | :--- |
 | **[PLINK2](https://www.cog-genomics.org/plink/2.0/)** | High-performance bioinformatics engine for Variant Quality Control (QC) and Principal Component Analysis (PCA). | `v2.00a4LM` | [PLINK2 Toolset](https://www.cog-genomics.org/plink/2.0/) |
 | **[GA4GH DRS](https://github.com/ga4gh/ga4gh-starter-kit-drs)** | Data Repository Service providing storage-agnostic, secure URI-based access (`drs://`) to local or cloud genetic files. | `v0.3.2` | [GA4GH DRS API](https://github.com/ga4gh/ga4gh-starter-kit-drs) |
-| **[GA4GH TES (Funnel)](https://github.com/calypr/funnel)** | Task Execution Service acting as the backend engine to schedule, isolate, and execute ephemeral training containers. | `v0.12.0` | [GA4GH TES / Funnel](https://github.com/calypr/funnel) |
+| **[GA4GH TES (Funnel)](https://github.com/calypr/funnel)** | Task Execution Service acting as the backend engine to schedule, isolate, and execute ephemeral training containers. | `develop` at `97d1df5` | [GA4GH TES / Funnel](https://github.com/calypr/funnel) |
 | **[Kind (Kubernetes IN Docker)](https://kind.sigs.k8s.io/)** | Local multi-node Kubernetes cluster provider used to simulate multi-institution network firewalls. | `v0.20.0+` | [Kind Documentation](https://kind.sigs.k8s.io/) |
-| **[MinIO](https://min.io/)** | S3-compatible object storage layer used for decentralized model parameter checkpoint exchanges (`.pt`). | `RELEASE.2023-*` | [MinIO Storage](https://min.io/) |
+| **[MinIO](https://min.io/)** | S3-compatible object storage layer used for decentralized model parameter checkpoint exchanges (`.pt`). | `chainguard-latest-2026-09-25` | [MinIO Storage](https://min.io/) |
 | **[PyTorch](https://pytorch.org/)** | Deep learning framework executing local Multi-Layer Perceptron (MLP) training and FedAvg parameter calculations. | `v2.1.0+CPU` | [PyTorch Framework](https://pytorch.org/) |
 | **[py-tes](https://github.com/ohsu-comp-bio/py-tes)** | Python SDK for interacting with GA4GH Task Execution Service (TES) endpoints. | `v0.4.2+` | [py-tes Client](https://github.com/ohsu-comp-bio/py-tes) |
 
@@ -78,7 +78,10 @@ Clone the required repositories:
 git clone https://github.com/ga4gh/trustworthy_federated_ai.git
 git clone https://github.com/TheVidz/flan.git
 git clone https://github.com/calypr/funnel.git
+git -C funnel checkout 97d1df559ba31b0c17a0ab1f6794e826c36c4450
 ```
+
+The last line pins Funnel to its `develop` branch as it was when this project was finished, in August 2026. Since October, `develop` has needed Go 1.27, and `Dockerfile.funnel` builds with Go 1.26.
 
 The repositories should be located alongside one another:
 
