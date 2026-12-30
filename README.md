@@ -226,6 +226,8 @@ Run the final training orchestrator:
 python run_orch.py
 ```
 
+If a site's task fails, the run stops with an error after the other sites have finished, and the round is not aggregated.
+
 ---
 
 ## 📊 Model Performance & Results
@@ -309,6 +311,8 @@ The repository is organized around the federated learning code, data preparation
 ├── results/
 │   └── fl_convergence_curve.png
 ├── run_orch.py
+├── tests/
+│   └── test_run_orch.py
 ├── README.md
 └── LICENSE
 ```
